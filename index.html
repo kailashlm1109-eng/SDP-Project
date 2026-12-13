@@ -1,189 +1,1261 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adaptive Path Planning with Google Maps</title>
+<title>Adaptive Path Planning | Autonomous Vehicle System</title>
+
+<!-- Leaflet Map -->
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f6fc;color:#10243d;font-family:Arial,Helvetica,sans-serif}
-.page{max-width:1500px;margin:auto;padding:24px}
-.hero{background:linear-gradient(115deg,#102b46,#176b83);color:white;border-radius:18px;padding:34px 4%;box-shadow:0 10px 28px #173a5520}
-.project{display:inline-block;background:#16d4e8;color:#05283a;font-weight:700;font-size:13px;padding:5px 10px;border-radius:7px;margin-bottom:12px}
-h1{font-size:clamp(27px,3.2vw,40px);margin:7px 0}
-.hero p{font-size:16px;margin:8px 0}
-.team{opacity:.95;font-size:14px!important;margin-top:14px!important}
-.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);gap:22px;margin-top:24px}
-.card{background:white;border-radius:18px;padding:25px;box-shadow:0 8px 28px #193c5c12;min-width:0}
-h2{color:#116b87;margin:0 0 22px;font-size:25px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.field{display:flex;flex-direction:column;gap:8px}
-label{font-size:15px;font-weight:600}
-input,select,textarea{width:100%;padding:12px 13px;border:1px solid #d6e0e9;border-radius:8px;font:16px Arial;color:#173047;background:#fff}
-input:focus,select:focus,textarea:focus{outline:3px solid #b9d8ff;border-color:#3985ed}
-.full{grid-column:1/-1}
-.checks{display:flex;flex-wrap:wrap;gap:13px 18px;padding:5px 0}
-.checks label,.lane{display:flex;align-items:center;gap:7px;font-weight:400}
-.checks input,.lane input{width:auto;accent-color:#1675e9}
-textarea{min-height:90px;resize:vertical}
-.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-button,.maplink{border:0;border-radius:8px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
-.primary{background:#1675ed;color:#fff}.secondary{background:#fff;color:#53677b;border:1px solid #9baaba}
-.maplink{background:#e8f3ff;color:#0756a5;margin-top:14px}
-.summary{color:#66788c;line-height:1.6}
-.summary h3{color:#173d59;margin:18px 0 7px}
-.summary ul{padding-left:20px;color:#243b52}
-.mapcard{margin-top:22px;padding:0;overflow:hidden}
-.maphead{padding:20px 24px 12px}
-.maphead h2{margin:0 0 6px}
-.maphead p{margin:0;color:#64768a;font-size:14px}
-.mapframe{width:100%;height:440px;border:0;display:block;background:#e7edf3}
-.mapnote{padding:12px 20px;color:#66788c;font-size:12px}
-.placeholder{padding:22px;background:#f7fafc;border:1px dashed #c7d5e2;border-radius:10px;color:#65788c}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.page{padding:14px}.card{padding:19px}.mapframe{height:360px}}
-@media(max-width:560px){.fields{grid-template-columns:1fr}.full{grid-column:auto}.hero{padding:25px 22px}.mapframe{height:320px}}
+:root {
+    --bg: #071426;
+    --panel: #10243b;
+    --panel2: #142d48;
+    --blue: #2588ff;
+    --cyan: #16d9ed;
+    --green: #22d69a;
+    --red: #ff5c69;
+    --text: #edf5ff;
+    --muted: #9bb0c8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* LOGIN */
+
+#loginPage {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background:
+    radial-gradient(circle at top right,#164b75,transparent 40%),
+    linear-gradient(135deg,#06101e,#102a45);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 38px;
+    background: rgba(16,36,59,.96);
+    border: 1px solid #285477;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px #0008;
+    animation: appear .6s ease;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--cyan);
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.login-card h2 {
+    text-align: center;
+    margin: 15px 0 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 27px;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: #c8d9ed;
+}
+
+.field input, .field select {
+    width: 100%;
+    padding: 13px;
+    border-radius: 9px;
+    border: 1px solid #31516d;
+    background: #08192c;
+    color: white;
+    outline: none;
+}
+
+.field input:focus, .field select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px #16d9ed22;
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(90deg,#1976ed,#12bcd5);
+    color: white;
+    border-radius: 9px;
+    font-weight: 700;
+    transition: .3s;
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px #168bff55;
+}
+
+.switch-text {
+    text-align: center;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.switch-text span {
+    color: var(--cyan);
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.error {
+    color: #ff7580;
+    font-size: 12px;
+    margin-top: 8px;
+    min-height: 16px;
+}
+
+/* APPLICATION */
+
+#appPage {
+    min-height: 100vh;
+}
+
+.topbar {
+    height: 72px;
+    background: #0c1d31;
+    border-bottom: 1px solid #243d57;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.brand {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--cyan);
+}
+
+.brand small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 3px;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav button {
+    background: transparent;
+    color: #c5d4e6;
+    padding: 10px 15px;
+    border-radius: 7px;
+}
+
+.nav button.active, .nav button:hover {
+    background: #173b5d;
+    color: var(--cyan);
+}
+
+.logout {
+    color: #ff8992 !important;
+}
+
+.page-content {
+    max-width: 1450px;
+    margin: auto;
+    padding: 30px 5%;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: clamp(24px,4vw,34px);
+    margin-bottom: 9px;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #123b37;
+    color: #48e3b0;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--green);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 17px;
+    margin: 25px 0;
+}
+
+.stat-card, .panel {
+    background: var(--panel);
+    border: 1px solid #213c57;
+    border-radius: 13px;
+    padding: 21px;
+}
+
+.stat-card small {
+    color: var(--muted);
+}
+
+.stat-card h2 {
+    font-size: 28px;
+    margin: 12px 0 5px;
+    color: var(--cyan);
+}
+
+.stat-card p {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.section-title {
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+}
+
+#homeMap, #processMap {
+    height: 350px;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 12px;
+}
+
+.action {
+    background: var(--panel2);
+    border: 1px solid #294865;
+    border-radius: 10px;
+    padding: 20px;
+    transition: .25s;
+}
+
+.action:hover {
+    border-color: var(--cyan);
+    transform: translateY(-3px);
+}
+
+.action h3 {
+    color: var(--cyan);
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.action p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 17px;
+    margin-top: 20px;
+}
+
+.feature {
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid #233e59;
+    border-radius: 12px;
+}
+
+.feature .symbol {
+    font-size: 25px;
+    margin-bottom: 13px;
+}
+
+.feature h3 {
+    font-size: 15px;
+    margin-bottom: 9px;
+}
+
+.feature p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* PROCESS PAGE */
+
+.process-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.form-panel {
+    background: var(--panel);
+    border: 1px solid #29435e;
+    padding: 22px;
+    border-radius: 13px;
+}
+
+.form-panel h2 {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.form-panel .field {
+    margin-bottom: 15px;
+}
+
+.form-panel input, .form-panel select {
+    width: 100%;
+    padding: 11px;
+    border-radius: 8px;
+    border: 1px solid #35516e;
+    background: #08192c;
+    color: white;
+}
+
+.check-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 15px 0 20px;
+}
+
+.check-list label {
+    font-size: 12px;
+    color: #c4d5e8;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.check-list input {
+    width: auto;
+    accent-color: var(--cyan);
+}
+
+.map-panel {
+    background: var(--panel);
+    padding: 18px;
+    border: 1px solid #29435e;
+    border-radius: 13px;
+}
+
+.map-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.map-heading h2 {
+    font-size: 17px;
+}
+
+.map-heading span {
+    color: var(--green);
+    font-size: 12px;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 15px;
+}
+
+.legend i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.results {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+}
+
+.result-card {
+    padding: 16px;
+    border-radius: 10px;
+    background: #0b1d30;
+    border: 1px solid #27415d;
+}
+
+.result-card small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.result-card h3 {
+    font-size: 19px;
+    margin-top: 10px;
+    color: var(--cyan);
+}
+
+.result-card p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.process-status {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 9px;
+    background: #10332e;
+    color: #54e5b7;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.secondary-btn {
+    padding: 11px 15px;
+    background: #1a3a59;
+    color: white;
+    border-radius: 8px;
+}
+
+.secondary-btn:hover {
+    background: #265a81;
+}
+
+footer {
+    text-align: center;
+    color: #71869f;
+    font-size: 11px;
+    padding: 25px;
+    border-top: 1px solid #20364d;
+    margin-top: 35px;
+}
+
+@keyframes appear {
+    from {opacity:0; transform:translateY(15px);}
+    to {opacity:1; transform:translateY(0);}
+}
+
+@media(max-width:950px) {
+    .stats {grid-template-columns:repeat(2,1fr);}
+    .dashboard-grid {grid-template-columns:1fr;}
+    .process-grid {grid-template-columns:1fr;}
+}
+
+@media(max-width:600px) {
+    .topbar {
+        height: auto;
+        min-height: 70px;
+        padding: 13px 4%;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .nav {
+        width: 100%;
+        justify-content: space-between;
+        gap: 2px;
+    }
+    .nav button {
+        padding: 9px 8px;
+        font-size: 11px;
+    }
+    .page-content {padding: 23px 4%;}
+    .stats {gap: 10px;}
+    .stat-card {padding: 14px;}
+    .stat-card h2 {font-size: 23px;}
+    .feature-grid {grid-template-columns:1fr;}
+    .quick-actions {grid-template-columns:1fr 1fr;}
+    .results {grid-template-columns:1fr;}
+    #homeMap, #processMap {height:280px;}
+    .login-card {padding:25px;}
+}
 </style>
 </head>
+
 <body>
-<div class="page">
-  <header class="hero">
-    <span class="project">Project 26037</span>
-    <h1>Adaptive Path Planning</h1>
-    <p>Enter the vehicle’s location, destination, and current road conditions.</p>
-    <p class="team">Kavi Prasad S · Kaushik M · Leela Vinothan I</p>
-  </header>
 
-  <main>
-    <div class="layout">
-      <section class="card">
-        <h2>Navigation Input</h2>
-        <form id="navigationForm">
-          <div class="fields">
+<!-- LOGIN PAGE -->
+
+<section id="loginPage">
+    <div class="login-card">
+        <div class="logo">AUTO<span style="color:white">NAV</span> AI</div>
+        <h2 id="loginTitle">Welcome Back</h2>
+        <p class="subtitle">Adaptive Autonomous Vehicle Navigation System</p>
+
+        <form id="authForm">
+            <div class="field hidden" id="nameField">
+                <label>Full Name</label>
+                <input id="fullName" type="text" placeholder="Enter your name">
+            </div>
+
             <div class="field">
-              <label for="current">Current Location</label>
-              <input id="current" required placeholder="e.g., Gandhipuram, Coimbatore">
+                <label>Email Address</label>
+                <input id="email" type="email" placeholder="Enter your email" required>
             </div>
+
             <div class="field">
-              <label for="destination">Destination</label>
-              <input id="destination" required placeholder="e.g., Railway Station, Coimbatore">
+                <label>Password</label>
+                <input id="password" type="password" placeholder="Enter password" minlength="6" required>
             </div>
-            <div class="field">
-              <label for="road">Road Type</label>
-              <select id="road" required>
-                <option value="">Choose a road type</option>
-                <option>Highway</option><option>City road</option><option>Residential road</option>
-                <option>Rural road</option><option>Service road</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="traffic">Traffic Level</label>
-              <select id="traffic" required>
-                <option value="">Choose traffic level</option>
-                <option>Low</option><option>Moderate</option><option>Heavy</option>
-              </select>
-            </div>
-            <div class="field full">
-              <label>Nearby Road Users</label>
-              <div class="checks">
-                <label><input type="checkbox" name="users" value="Vehicles"> Vehicles</label>
-                <label><input type="checkbox" name="users" value="Pedestrians"> Pedestrians</label>
-                <label><input type="checkbox" name="users" value="Animals"> Animals</label>
-                <label><input type="checkbox" name="users" value="Bicycles"> Bicycles</label>
-                <label><input type="checkbox" name="users" value="Other obstacles"> Other obstacles</label>
-              </div>
-            </div>
-            <div class="field full">
-              <label class="lane"><input type="checkbox" id="lanes"> Lane markings are visible</label>
-            </div>
-            <div class="field full">
-              <label for="details">Obstacle or Road Condition Details</label>
-              <textarea id="details" placeholder="e.g., Roadwork ahead, parked vehicle, cattle crossing"></textarea>
-            </div>
-          </div>
-          <div class="actions">
-            <button class="primary" type="submit">Generate Demo Output</button>
-            <button class="secondary" type="reset">Clear Form</button>
-          </div>
+
+            <button class="primary-btn" id="authButton" type="submit">LOGIN TO DASHBOARD</button>
+            <p class="error" id="authError"></p>
         </form>
-      </section>
 
-      <aside class="card">
-        <h2>Input Summary</h2>
-        <div id="summary" class="summary">Submit the form to display a summary of the navigation scenario.</div>
-        <a id="directionsLink" class="maplink" href="#" target="_blank" rel="noopener" hidden>Open turn-by-turn directions in Google Maps ↗️</a>
-      </aside>
+        <p class="switch-text">
+            <span id="switchLabel">New user?</span>
+            <span id="switchAuth" onclick="toggleAuth()"> Create Account</span>
+        </p>
     </div>
+</section>
 
-    <section class="card mapcard">
-      <div class="maphead">
-        <h2>Live Google Map</h2>
-        <p>Enter a starting point and destination, then generate the demo output to view the selected area on the map.</p>
-      </div>
-      <iframe id="map" class="mapframe" title="Google Map" loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        src="https://maps.google.com/maps?q=Coimbatore%2C%20Tamil%20Nadu&t=&z=12&ie=UTF8&iwloc=&output=embed">
-      </iframe>
-      <div class="mapnote">Map display and route links use Google Maps. The road-user and obstacle analysis on this page is a front-end demonstration; it does not perform live AI detection or automatically re-plan a vehicle.</div>
-    </section>
-  </main>
-</div>
+<!-- MAIN APPLICATION -->
+
+<section id="appPage" class="hidden">
+
+    <header class="topbar">
+        <div class="brand">
+            AUTO NAV AI
+            <small>INTELLIGENT MOBILITY SYSTEM</small>
+        </div>
+
+        <nav class="nav">
+            <button class="active" data-page="home">Home</button>
+            <button data-page="process">Process</button>
+            <button data-page="about">About</button>
+            <button class="logout" onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <!-- HOME PAGE -->
+
+    <main id="homeSection" class="page-content">
+
+        <div class="welcome">
+            <h1>Autonomous Vehicle Dashboard</h1>
+            <p>Adaptive Path Planning and Collision Avoidance for Unstructured Indian Roads.</p>
+            <div class="status"><span class="dot"></span> System Ready</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <small>Navigation Status</small>
+                <h2 id="navStat">READY</h2>
+                <p>Vehicle navigation system</p>
+            </div>
+            <div class="stat-card">
+                <small>Obstacles Detected</small>
+                <h2 id="obstacleStat">0</h2>
+                <p>Simulated environment</p>
+            </div>
+            <div class="stat-card">
+                <small>Route Status</small>
+                <h2 id="routeStat">IDLE</h2>
+                <p>Adaptive route planning</p>
+            </div>
+            <div class="stat-card">
+                <small>Safety Assessment</small>
+                <h2 id="safetyStat">--</h2>
+                <p>Simulation assessment</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <div class="panel">
+                <h2 class="section-title">Indian Road Environment</h2>
+                <div id="homeMap"></div>
+                <p style="font-size:11px;color:var(--muted);margin-top:12px;">
+                    Interactive map. Select the Process page to calculate a route.
+                </p>
+            </div>
+
+            <div class="panel">
+                <h2 class="section-title">System Controls</h2>
+
+                <div class="quick-actions">
+                    <div class="action" onclick="showPage('process')">
+                        <h3>01. Path Planning</h3>
+                        <p>Generate an adaptive vehicle route.</p>
+                    </div>
+
+                    <div class="action" onclick="showPage('process')">
+                        <h3>02. Obstacle Detection</h3>
+                        <p>Identify simulated road obstacles.</p>
+                    </div>
+
+                    <div class="action" onclick="showPage('process')">
+                        <h3>03. Collision Avoidance</h3>
+                        <p>Assess risk and adjust the route.</p>
+                    </div>
+
+                    <div class="action" onclick="showPage('process')">
+                        <h3>04. Route Optimization</h3>
+                        <p>Calculate an alternative route.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" style="margin-top:30px;">Core Technologies</h2>
+
+        <div class="feature-grid">
+            <div class="feature">
+                <div class="symbol">📡</div>
+                <h3>Environment Perception</h3>
+                <p>Identifies vehicles, pedestrians, animals and road conditions in the simulated environment.</p>
+            </div>
+            <div class="feature">
+                <div class="symbol">🧠</div>
+                <h3>Adaptive Path Planning</h3>
+                <p>Evaluates route conditions and selects a suitable navigation path.</p>
+            </div>
+            <div class="feature">
+                <div class="symbol">🛡️</div>
+                <h3>Collision Avoidance</h3>
+                <p>Evaluates obstacle risks and supports safer route selection.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- PROCESS PAGE -->
+
+    <main id="processSection" class="page-content hidden">
+
+        <div class="welcome">
+            <h1>Adaptive Path Planning Process</h1>
+            <p>Configure the road environment, identify obstacles and generate a route.</p>
+            <div class="status"><span class="dot"></span> Simulation Interface</div>
+        </div>
+
+        <div class="process-grid">
+
+            <div class="form-panel">
+                <h2>Navigation Configuration</h2>
+
+                <form id="routeForm">
+
+                    <div class="field">
+                        <label>Starting Location</label>
+                        <input id="origin" value="Velliyanai, Karur" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Destination</label>
+                        <input id="destination" value="Karur Bus Stand" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Road Type</label>
+                        <select id="roadType">
+                            <option>Village Road</option>
+                            <option>Urban Road</option>
+                            <option>Highway</option>
+                            <option>Unstructured Road</option>
+                            <option>Market Road</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Traffic Condition</label>
+                        <select id="traffic">
+                            <option>Low Traffic</option>
+                            <option>Moderate Traffic</option>
+                            <option>Heavy Traffic</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Road Condition</label>
+                        <select id="roadCondition">
+                            <option>Normal</option>
+                            <option>Potholes</option>
+                            <option>Water Logging</option>
+                            <option>Uneven Surface</option>
+                            <option>Poor Visibility</option>
+                        </select>
+                    </div>
+
+                    <label style="font-size:13px;color:var(--cyan);">Road Obstacles</label>
+
+                    <div class="check-list">
+                        <label><input type="checkbox" name="obstacle" value="Car"> Cars</label>
+                        <label><input type="checkbox" name="obstacle" value="Pedestrian"> Pedestrians</label>
+                        <label><input type="checkbox" name="obstacle" value="Animal"> Animals</label>
+                        <label><input type="checkbox" name="obstacle" value="Two-wheeler"> Two-wheelers</label>
+                        <label><input type="checkbox" name="obstacle" value="Pothole"> Potholes</label>
+                        <label><input type="checkbox" name="obstacle" value="Unknown Object"> Unknown Objects</label>
+                    </div>
+
+                    <button type="submit" class="primary-btn" id="generateButton">
+                        GENERATE ADAPTIVE PATH
+                    </button>
+
+                    <button type="button" class="secondary-btn"
+                    onclick="clearProcess()" style="width:100%;margin-top:10px;">
+                        CLEAR FORM
+                    </button>
+
+                    <p class="error" id="routeError"></p>
+
+                </form>
+            </div>
+
+            <div>
+                <div class="map-panel">
+                    <div class="map-heading">
+                        <h2>Live Route Visualization</h2>
+                        <span id="mapStatus">Waiting for input</span>
+                    </div>
+
+                    <div id="processMap"></div>
+
+                    <div class="legend">
+                        <span><i style="background:#22d69a"></i>Start</span>
+                        <span><i style="background:#ff5c69"></i>Destination</span>
+                        <span><i style="background:#2588ff"></i>Planned Route</span>
+                        <span><i style="background:#ffb84d"></i>Obstacle</span>
+                    </div>
+                </div>
+
+                <div class="results">
+                    <div class="result-card">
+                        <small>Estimated Distance</small>
+                        <h3 id="distance">-- km</h3>
+                        <p>Calculated route distance</p>
+                    </div>
+                    <div class="result-card">
+                        <small>Estimated Travel Time</small>
+                        <h3 id="duration">-- min</h3>
+                        <p>Based on routing estimate</p>
+                    </div>
+                    <div class="result-card">
+                        <small>Detected Obstacles</small>
+                        <h3 id="detected">0</h3>
+                        <p>Selected simulation inputs</p>
+                    </div>
+                </div>
+
+                <div class="process-status" id="processStatus">
+                    SYSTEM READY: Configure your starting point, destination and road conditions to begin.
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ABOUT PAGE -->
+
+    <main id="aboutSection" class="page-content hidden">
+        <div class="welcome">
+            <h1>About the Project</h1>
+            <p>Intelligent navigation for challenging and unpredictable Indian roads.</p>
+        </div>
+
+        <div class="panel">
+            <h2 class="section-title">Project Overview</h2>
+            <p style="color:var(--muted);line-height:2;font-size:14px;">
+                Adaptive Path Planning and Collision Avoidance for Autonomous
+                Vehicles on Unstructured Indian Roads focuses on improving
+                autonomous vehicle navigation in environments where lane
+                markings may be absent, road surfaces may be uneven and traffic
+                behaviour can be unpredictable.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature">
+                <div class="symbol">🚘</div>
+                <h3>Problem Identification</h3>
+                <p>Challenges caused by mixed traffic, unpredictable road users and unstructured roads.</p>
+            </div>
+            <div class="feature">
+                <div class="symbol">🔍</div>
+                <h3>Obstacle Assessment</h3>
+                <p>Evaluating potential hazards and road conditions before selecting a path.</p>
+            </div>
+            <div class="feature">
+                <div class="symbol">🗺️</div>
+                <h3>Dynamic Navigation</h3>
+                <p>Supporting route adjustments based on available road and traffic information.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        ADAPTIVE PATH PLANNING & COLLISION AVOIDANCE |
+        AUTONOMOUS VEHICLE NAVIGATION PROJECT
+    </footer>
+
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-const form = document.getElementById('navigationForm');
-const summary = document.getElementById('summary');
-const map = document.getElementById('map');
-const directionsLink = document.getElementById('directionsLink');
 
-form.addEventListener('submit', function(event) {
-  event.preventDefault();
+/* AUTHENTICATION */
 
-  const current = document.getElementById('current').value.trim();
-  const destination = document.getElementById('destination').value.trim();
-  const road = document.getElementById('road').value;
-  const traffic = document.getElementById('traffic').value;
-  const users = [...document.querySelectorAll('input[name="users"]:checked')].map(x => x.value);
-  const lanes = document.getElementById('lanes').checked ? 'Visible' : 'Not specified';
-  const details = document.getElementById('details').value.trim() || 'No additional details provided';
+let isRegister = false;
+let currentUser = null;
 
-  summary.innerHTML = `
-    <h3>Route Details</h3>
-    <ul>
-      <li><strong>Start:</strong> ${escapeHTML(current)}</li>
-      <li><strong>Destination:</strong> ${escapeHTML(destination)}</li>
-      <li><strong>Road type:</strong> ${escapeHTML(road)}</li>
-      <li><strong>Traffic:</strong> ${escapeHTML(traffic)}</li>
-      <li><strong>Nearby road users:</strong> ${users.length ? users.map(escapeHTML).join(', ') : 'None selected'}</li>
-      <li><strong>Lane markings:</strong> ${lanes}</li>
-      <li><strong>Road conditions:</strong> ${escapeHTML(details)}</li>
-    </ul>
-    <h3>Demo Planning Result</h3>
-    <p>Navigation details have been recorded. Check the Google Map and open Google Maps directions for the actual route. Drive carefully and follow road signs.</p>
-  `;
+const authForm = document.getElementById("authForm");
 
-  const query = encodeURIComponent(current + ' to ' + destination);
-  map.src = 'https://maps.google.com/maps?q=' + query + '&t=&z=12&ie=UTF8&iwloc=&output=embed';
+function toggleAuth() {
+    isRegister = !isRegister;
 
-  const directions = new URL('https://www.google.com/maps/dir/');
-  directions.searchParams.set('api', '1');
-  directions.searchParams.set('origin', current);
-  directions.searchParams.set('destination', destination);
-  directions.searchParams.set('travelmode', 'driving');
-  directionsLink.href = directions.toString();
-  directionsLink.hidden = false;
+    document.getElementById("loginTitle").textContent =
+        isRegister ? "Create Account" : "Welcome Back";
+
+    document.getElementById("authButton").textContent =
+        isRegister ? "REGISTER ACCOUNT" : "LOGIN TO DASHBOARD";
+
+    document.getElementById("nameField").classList.toggle("hidden",!isRegister);
+
+    document.getElementById("switchLabel").textContent =
+        isRegister ? "Already registered?" : "New user?";
+
+    document.getElementById("switchAuth").textContent =
+        isRegister ? " Login" : " Create Account";
+
+    document.getElementById("authError").textContent = "";
+}
+
+authForm.addEventListener("submit",function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+    const name = document.getElementById("fullName").value.trim();
+    const error = document.getElementById("authError");
+
+    error.textContent = "";
+
+    if (!email || !password || !email.includes("@")) {
+        error.textContent = "Enter a valid email and password.";
+        return;
+    }
+
+    if (password.length < 6) {
+        error.textContent = "Password must contain at least 6 characters.";
+        return;
+    }
+
+    let users = {};
+
+    try {
+        users = JSON.parse(localStorage.getItem("autonavUsers") || "{}");
+    } catch {
+        users = {};
+    }
+
+    if (isRegister) {
+        if (!name) {
+            error.textContent = "Please enter your full name.";
+            return;
+        }
+
+        if (users[email]) {
+            error.textContent = "This email is already registered.";
+            return;
+        }
+
+        users[email] = {name:name,password:password};
+
+        localStorage.setItem("autonavUsers",JSON.stringify(users));
+
+        error.style.color = "#22d69a";
+        error.textContent = "Account created! You can now log in.";
+
+        toggleAuth();
+        document.getElementById("email").value = email;
+        return;
+    }
+
+    if (!users[email] || users[email].password !== password) {
+        error.textContent = "Invalid email or password. Register first if needed.";
+        return;
+    }
+
+    currentUser = users[email].name;
+    openDashboard();
 });
 
-form.addEventListener('reset', function() {
-  summary.textContent = 'Submit the form to display a summary of the navigation scenario.';
-  map.src = 'https://maps.google.com/maps?q=Coimbatore%2C%20Tamil%20Nadu&t=&z=12&ie=UTF8&iwloc=&output=embed';
-  directionsLink.hidden = true;
-  directionsLink.href = '#';
+function openDashboard() {
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("appPage").classList.remove("hidden");
+
+    showPage("home");
+
+    setTimeout(function() {
+        initializeMaps();
+    },200);
+}
+
+function logout() {
+    currentUser = null;
+    document.getElementById("appPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+    authForm.reset();
+}
+
+/* PAGE NAVIGATION */
+
+document.querySelectorAll(".nav button[data-page]").forEach(button => {
+    button.addEventListener("click",() => {
+        showPage(button.dataset.page);
+    });
 });
+
+function showPage(page) {
+    ["home","process","about"].forEach(name => {
+        document.getElementById(name+"Section").classList.add("hidden");
+    });
+
+    document.getElementById(page+"Section").classList.remove("hidden");
+
+    document.querySelectorAll(".nav button[data-page]").forEach(button => {
+        button.classList.toggle("active",button.dataset.page === page);
+    });
+
+    setTimeout(() => {
+        if (homeMap) homeMap.invalidateSize();
+        if (processMap) processMap.invalidateSize();
+    },150);
+}
+
+/* MAP INITIALIZATION */
+
+let homeMap = null;
+let processMap = null;
+let routeLayer = null;
+let obstacleLayer = null;
+
+const karur = [10.9601,78.0766];
+
+function initializeMaps() {
+
+    if (typeof L === "undefined") {
+        document.getElementById("mapStatus").textContent =
+            "Map library unavailable";
+        return;
+    }
+
+    if (!homeMap) {
+        homeMap = L.map("homeMap").setView(karur,13);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+            attribution:"&copy; OpenStreetMap contributors",
+            maxZoom:19
+        }).addTo(homeMap);
+
+        L.marker(karur).addTo(homeMap)
+        .bindPopup("Karur, Tamil Nadu");
+    }
+
+    if (!processMap) {
+        processMap = L.map("processMap").setView(karur,13);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+            attribution:"&copy; OpenStreetMap contributors",
+            maxZoom:19
+        }).addTo(processMap);
+    }
+
+    setTimeout(() => {
+        homeMap.invalidateSize();
+        processMap.invalidateSize();
+    },200);
+}
+
+/* ROUTE PLANNING */
+
+document.getElementById("routeForm").addEventListener("submit",async function(event) {
+    event.preventDefault();
+
+    const origin = document.getElementById("origin").value.trim();
+    const destination = document.getElementById("destination").value.trim();
+
+    const error = document.getElementById("routeError");
+    const button = document.getElementById("generateButton");
+
+    error.textContent = "";
+
+    if (!origin || !destination) {
+        error.textContent = "Enter both starting location and destination.";
+        return;
+    }
+
+    const selectedObstacles = [
+        ...document.querySelectorAll('input[name="obstacle"]:checked')
+    ].map(input => input.value);
+
+    const road = document.getElementById("roadType").value;
+    const traffic = document.getElementById("traffic").value;
+    const condition = document.getElementById("roadCondition").value;
+
+    button.disabled = true;
+    button.textContent = "CALCULATING ROUTE...";
+
+    document.getElementById("mapStatus").textContent = "Planning route...";
+
+    try {
+        await calculateRoute(origin,destination,selectedObstacles,road,traffic,condition);
+    } catch (err) {
+        error.textContent = err.message || "Unable to calculate the route.";
+        document.getElementById("mapStatus").textContent = "Route unavailable";
+    } finally {
+        button.disabled = false;
+        button.textContent = "GENERATE ADAPTIVE PATH";
+    }
+});
+
+/* GEOCODING AND ROUTING */
+
+async function geocode(place) {
+    const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q="
+        + encodeURIComponent(place + ", Tamil Nadu, India");
+
+    const response = await fetch(url);
+
+    if (!response.ok) throw new Error("Location service unavailable.");
+
+    const data = await response.json();
+
+    if (!data.length) throw new Error("Location not found: " + place);
+
+    return [Number(data[0].lat),Number(data[0].lon)];
+}
+
+async function calculateRoute(origin,destination,obstacles,road,traffic,condition) {
+
+    if (!processMap) initializeMaps();
+
+    const start = await geocode(origin);
+    const end = await geocode(destination);
+
+    const url =
+        "https://router.project-osrm.org/route/v1/driving/" +
+        start[1]+","+start[0]+";"+end[1]+","+end[0]+
+        "?overview=full&geometries=geojson&steps=true";
+
+    const response = await fetch(url);
+
+    if (!response.ok) throw new Error("Routing service unavailable.");
+
+    const data = await response.json();
+
+    if (data.code !== "Ok" || !data.routes.length) {
+        throw new Error("No driving route found between these locations.");
+    }
+
+    const route = data.routes[0];
+    const coordinates = route.geometry.coordinates.map(point => [point[1],point[0]]);
+
+    if (routeLayer) processMap.removeLayer(routeLayer);
+    if (obstacleLayer) processMap.removeLayer(obstacleLayer);
+
+    const startMarker = L.marker(start).addTo(processMap)
+        .bindPopup("Starting Location: "+origin);
+
+    const endMarker = L.marker(end).addTo(processMap)
+        .bindPopup("Destination: "+destination);
+
+    routeLayer = L.polyline(coordinates,{
+        color:"#2588ff",
+        weight:6,
+        opacity:.9
+    }).addTo(processMap);
+
+    obstacleLayer = L.layerGroup().addTo(processMap);
+
+    const bounds = L.latLngBounds([start,end]);
+    processMap.fitBounds(bounds.pad(.2));
+
+    // Simulated obstacle markers along the route.
+    const markers = ["🚗","🚶","🐄","🏍️","⚠️"];
+
+    obstacles.forEach((obstacle,index) => {
+        const fraction = (index+1)/(obstacles.length+1);
+        const pointIndex = Math.min(
+            Math.floor(fraction*(coordinates.length-1)),
+            coordinates.length-1
+        );
+
+        const point = coordinates[pointIndex];
+
+        L.circleMarker(point,{
+            radius:9,
+            color:"#ffb84d",
+            fillColor:"#ffb84d",
+            fillOpacity:.9
+        }).addTo(obstacleLayer)
+        .bindPopup(markers[index%markers.length]+" Simulated obstacle: "+obstacle);
+    });
+
+    const distance = (route.distance/1000).toFixed(2);
+    const duration = Math.ceil(route.duration/60);
+
+    const riskCount = obstacles.length +
+        (traffic === "Heavy Traffic" ? 2 : traffic === "Moderate Traffic" ? 1 : 0) +
+        (condition === "Normal" ? 0 : 1);
+
+    const safety = riskCount >= 5 ? "CAUTION" :
+                   riskCount >= 2 ? "MODERATE" : "LOW RISK";
+
+    document.getElementById("distance").textContent = distance+" km";
+    document.getElementById("duration").textContent = duration+" min";
+    document.getElementById("detected").textContent = obstacles.length;
+
+    document.getElementById("obstacleStat").textContent = obstacles.length;
+    document.getElementById("navStat").textContent = "ACTIVE";
+    document.getElementById("routeStat").textContent = "PLANNED";
+    document.getElementById("safetyStat").textContent = safety;
+
+    document.getElementById("mapStatus").textContent = "Route generated";
+
+    document.getElementById("processStatus").innerHTML =
+        "<strong>ROUTE PLANNING COMPLETED</strong><br>"+
+        "Starting Point: "+escapeHTML(origin)+"<br>"+
+        "Destination: "+escapeHTML(destination)+"<br>"+
+        "Road Type: "+escapeHTML(road)+"<br>"+
+        "Traffic: "+escapeHTML(traffic)+"<br>"+
+        "Road Condition: "+escapeHTML(condition)+"<br>"+
+        "Detected Simulation Obstacles: "+obstacles.length+"<br>"+
+        "Risk Assessment: "+safety+"<br>"+
+        "Route visualization generated successfully.";
+
+    if (homeMap) {
+        homeMap.setView(start,13);
+    }
+}
+
+/* CLEAR PROCESS */
+
+function clearProcess() {
+
+    document.getElementById("routeForm").reset();
+
+    document.getElementById("distance").textContent = "-- km";
+    document.getElementById("duration").textContent = "-- min";
+    document.getElementById("detected").textContent = "0";
+
+    document.getElementById("routeError").textContent = "";
+
+    document.getElementById("processStatus").textContent =
+        "SYSTEM READY: Configure your starting point, destination and road conditions to begin.";
+
+    document.getElementById("mapStatus").textContent = "Waiting for input";
+
+    if (routeLayer) processMap.removeLayer(routeLayer);
+    if (obstacleLayer) processMap.removeLayer(obstacleLayer);
+
+    routeLayer = null;
+    obstacleLayer = null;
+
+    document.getElementById("obstacleStat").textContent = "0";
+    document.getElementById("navStat").textContent = "READY";
+    document.getElementById("routeStat").textContent = "IDLE";
+    document.getElementById("safetyStat").textContent = "--";
+
+    if (processMap) processMap.setView(karur,13);
+}
 
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-  })[char]);
+    return String(value).replace(/[&<>"']/g,character => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[character]);
 }
+
 </script>
+
 </body>
 </html>
